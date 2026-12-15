@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>브바시 in SIGNIEL — 포토 미션</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,900&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+:root{
+  --ink:#09081A; --surface:#141132; --surface2:#1E1947; --line:#2B2558; --line2:#3D3470;
+  --fg:#F7F2E6; --dim:#BAB2CE; --dim2:#7D7499;
+  --gold:#E8C486; --gold-hi:#F9E7BC; --deep:#9C7A3C;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--ink);color:var(--fg);
+  font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;
+  word-break:keep-all;-webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(105% 58% at 50% -12%, rgba(246,205,160,.30) 0%, rgba(232,196,134,.08) 44%, transparent 72%),
+    radial-gradient(60% 40% at 84% 14%, rgba(150,110,190,.20) 0%, transparent 68%);
+  padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+          max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.brand{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:900;
+  color:var(--gold);font-size:16px;letter-spacing:.02em}
+h1{margin:0;font-size:27px;line-height:1.22;font-weight:900}
+h1 .r{color:var(--gold-hi)}
+.sub{color:var(--dim);font-size:15px;line-height:1.65;margin:0}
+.card{border:1px solid var(--line2);border-radius:14px;background:var(--surface);padding:18px}
+.timer{display:flex;align-items:baseline;justify-content:center;gap:10px;
+  border:1px solid var(--deep);border-radius:14px;padding:14px 16px;
+  background:linear-gradient(90deg,rgba(232,196,134,.16),rgba(232,196,134,.04))}
+.timer b{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:46px;
+  line-height:1;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.timer span{font-size:13px;letter-spacing:.14em;color:var(--dim2)}
+.timer.low b{color:#FF8E7A}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+  padding:19px 18px;border-radius:13px;border:1px solid var(--gold);cursor:pointer;
+  background:linear-gradient(180deg,var(--gold),#CFA863);color:#1B1640;
+  font-family:inherit;font-weight:900;font-size:19px;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:var(--surface2);color:var(--fg);border-color:var(--line2);font-size:16px;padding:15px}
+.btn:disabled{opacity:.45}
+input[type=file]{display:none}
+.nick{width:100%;padding:14px 15px;border-radius:11px;border:1px solid var(--line2);
+  background:var(--surface2);color:var(--fg);font-family:inherit;font-size:16px}
+.nick::placeholder{color:var(--dim2)}
+.mine{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;
+  padding:11px;background:var(--surface2)}
+.mine img{width:66px;height:66px;object-fit:cover;border-radius:9px;flex:0 0 auto}
+.mine div{font-size:14px;color:var(--dim);line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.shot{position:relative;border:2px solid var(--line2);border-radius:12px;overflow:hidden;
+  background:var(--surface2);padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shot img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.shot .nm{position:absolute;left:0;right:0;bottom:0;padding:7px 9px;font-size:12px;font-weight:700;
+  background:linear-gradient(0deg,rgba(9,8,26,.92),transparent);text-align:left}
+.shot.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,196,134,.3)}
+.shot.on::after{content:'\2713';position:absolute;top:7px;right:7px;width:27px;height:27px;
+  border-radius:50%;background:var(--gold);color:#1B1640;font-weight:900;font-size:16px;
+  display:flex;align-items:center;justify-content:center}
+.msg{min-height:1.4em;font-size:14px;text-align:center;color:#FFC9A8}
+.ok{border:1px solid var(--gold);border-radius:13px;padding:22px 18px;text-align:center;
+  background:rgba(232,196,134,.09)}
+.ok .big{font-size:22px;font-weight:900;margin-bottom:6px;color:var(--gold-hi)}
+.wait{border:1px dashed var(--line2);border-radius:13px;padding:30px 18px;text-align:center;
+  color:var(--dim);line-height:1.75}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);
+  margin-right:7px;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}
+.foot{color:var(--dim2);font-size:12px;text-align:center;line-height:1.7}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="brand">브바시 in SIGNIEL</div>
+    <h1 id="ttl">포토 <span class="r">미션</span></h1>
+  </div>
+  <p class="sub" id="lede">잠시만요 — 화면 안내를 기다려 주세요.</p>
+
+  <!-- 대기 -->
+  <div id="vIdle" class="wait"><span class="dot"></span>아직 시작 전입니다.<br>진행자가 시작하면 이 화면이 바뀝니다.</div>
+
+  <!-- 업로드 -->
+  <div id="vUp" hidden>
+    <div class="timer" id="tmUp"><b id="tUp">3:00</b><span>남음</span></div>
+    <div style="height:14px"></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <input class="nick" id="nick" maxlength="12" placeholder="이름 또는 별명 (선택)" autocomplete="off">
+      <button class="btn" id="bPick">📷 사진 찍어 올리기</button>
+      <button class="btn ghost" id="bPick2">🖼 앨범에서 고르기</button>
+      <input type="file" id="fCam" accept="image/*" capture="environment">
+      <input type="file" id="fLib" accept="image/*">
+      <div class="msg" id="mUp"></div>
+    </div>
+    <div style="height:12px"></div>
+    <div id="mineBox" hidden></div>
+  </div>
+
+  <!-- 투표 -->
+  <div id="vVote" hidden>
+    <div class="timer" id="tmVote"><b id="tVote">1:00</b><span>투표 남음</span></div>
+    <div style="height:14px"></div>
+    <div class="grid" id="grid"></div>
+    <div style="height:12px"></div>
+    <div class="msg" id="mVote"></div>
+  </div>
+
+  <!-- 끝 -->
+  <div id="vEnd" hidden class="ok">
+    <div class="big">투표가 끝났습니다</div>
+    <div class="sub" style="color:var(--dim)">결과는 앞 화면에서 발표합니다 🎉</div>
+  </div>
+
+  <p class="foot">경희대학교 경영대학원 브랜드매니지먼트 전공 송년회<br>
+    사진은 오늘 행사 화면에만 쓰고, 행사가 끝나면 지웁니다.</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+var SB  = 'https://zalcpnygiqypafunloyz.supabase.co';
+var KEY = 'sb_publishable_y3y0mU8ciFDXB70zd_9jcg_vW_xQbfy';
+var H   = { apikey:KEY, Authorization:'Bearer '+KEY };
+
+var $ = function(s){ return document.querySelector(s); };
+function j(r){ return r.ok ? r.json().catch(function(){ return null; }) : r.text().then(function(t){ throw new Error(t||r.status); }); }
+function api(path, opt){
+  opt = opt || {};
+  opt.headers = Object.assign({}, H, opt.headers || {});
+  return fetch(SB+'/rest/v1/'+path, opt).then(j);
+}
+
+/* 이 폰의 투표자 id — 개인정보 아님, 한 사람 한 표를 위한 임의 값 */
+var VOTER = localStorage.getItem('bs_voter');
+if(!VOTER){
+  VOTER = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2,10);
+  localStorage.setItem('bs_voter', VOTER);
+}
+
+var mode = '', endsAt = 0, myShot = null, myVote = null, shots = [], busy = false;
+try{ myShot = JSON.parse(localStorage.getItem('bs_myshot')||'null'); }catch(e){}
+
+function pub(path){ return SB+'/storage/v1/object/public/shots/'+path; }
+
+function show(id){
+  ['vIdle','vUp','vVote','vEnd'].forEach(function(v){ $('#'+v).hidden = (v!==id); });
+}
+function fmt(ms){
+  if(ms<0) ms=0;
+  var s=Math.ceil(ms/1000);
+  return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);
+}
+
+/* ── 상태 ── */
+function poll(){
+  api('shot_phase?id=eq.1&select=mode,ends_at').then(function(r){
+    var p = r && r[0]; if(!p) return;
+    endsAt = p.ends_at ? new Date(p.ends_at).getTime() : 0;
+    if(p.mode !== mode){ mode = p.mode; onMode(); }
+    if(mode==='vote') loadShots();
+  }).catch(function(){});
+}
+function onMode(){
+  if(mode==='upload'){
+    show('vUp');
+    $('#ttl').innerHTML='포토 <span class="r">미션</span>';
+    $('#lede').textContent='지금 이 순간을 한 장! 3분 안에 올려 주세요.';
+    paintMine();
+  } else if(mode==='vote'){
+    show('vVote');
+    $('#ttl').innerHTML='제일 <span class="r">마음에 드는</span> 한 장';
+    $('#lede').textContent='한 사람 한 표입니다. 바꾸고 싶으면 다시 누르면 돼요.';
+    loadShots();
+  } else if(mode==='result'){
+    show('vEnd');
+    $('#ttl').innerHTML='수고하셨습니다 <span class="r">🎉</span>';
+    $('#lede').textContent='';
+  } else {
+    show('vIdle');
+    $('#ttl').innerHTML='포토 <span class="r">미션</span>';
+    $('#lede').textContent='잠시만요 — 화면 안내를 기다려 주세요.';
+  }
+}
+setInterval(poll, 2000); poll();
+setInterval(function(){
+  var left = endsAt - Date.now();
+  if(mode==='upload'){ $('#tUp').textContent=fmt(left); $('#tmUp').classList.toggle('low', left<30000); }
+  if(mode==='vote'){ $('#tVote').textContent=fmt(left); $('#tmVote').classList.toggle('low', left<15000); }
+}, 250);
+
+/* ── 업로드 ── */
+$('#bPick').onclick  = function(){ $('#fCam').click(); };
+$('#bPick2').onclick = function(){ $('#fLib').click(); };
+$('#fCam').onchange = function(){ if(this.files[0]) upload(this.files[0]); this.value=''; };
+$('#fLib').onchange = function(){ if(this.files[0]) upload(this.files[0]); this.value=''; };
+
+function shrink(file){
+  return new Promise(function(res, rej){
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      var M = 1280, w = img.naturalWidth, h = img.naturalHeight;
+      var k = Math.min(1, M/Math.max(w,h));
+      var c = document.createElement('canvas');
+      c.width = Math.round(w*k); c.height = Math.round(h*k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(function(b){ b ? res(b) : rej(new Error('이미지를 만들지 못했어요')); }, 'image/jpeg', 0.82);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('사진을 열지 못했어요')); };
+    img.src = url;
+  });
+}
+
+function upload(file){
+  if(busy) return;
+  busy = true;
+  var m = $('#mUp'); m.textContent = '올리는 중…';
+  $('#bPick').disabled = $('#bPick2').disabled = true;
+  shrink(file).then(function(blob){
+    var name = VOTER + '_' + Date.now() + '.jpg';
+    return fetch(SB+'/storage/v1/object/shots/'+name, {
+      method:'POST',
+      headers: Object.assign({}, H, {'Content-Type':'image/jpeg','x-upsert':'true'}),
+      body: blob
+    }).then(function(r){ if(!r.ok) return r.text().then(function(t){ throw new Error(t); }); return name; });
+  }).then(function(name){
+    var nick = ($('#nick').value || '').trim().slice(0,12);
+    return api('shots', {
+      method:'POST',
+      headers:{'Content-Type':'application/json', Prefer:'return=representation'},
+      body: JSON.stringify({ path:name, nick:nick })
+    }).then(function(rows){ return (rows && rows[0]) || { path:name, nick:nick }; });
+  }).then(function(row){
+    myShot = row;
+    localStorage.setItem('bs_myshot', JSON.stringify(row));
+    m.textContent = '';
+    paintMine();
+  }).catch(function(e){
+    m.textContent = '안 올라갔어요. 다시 한 번 눌러 주세요.';
+    console.error(e);
+  }).then(function(){
+    busy = false;
+    $('#bPick').disabled = $('#bPick2').disabled = false;
+  });
+}
+
+function paintMine(){
+  var box = $('#mineBox');
+  if(!myShot){ box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = '<div class="mine"><img src="'+pub(myShot.path)+'" alt="">'
+    + '<div><b style="color:var(--gold-hi)">올라갔습니다!</b><br>'
+    + '다시 올리면 새 사진으로 바뀌지 않고 한 장 더 올라가요.</div></div>';
+}
+
+/* ── 투표 ── */
+function loadShots(){
+  api('shots?select=id,path,nick&order=created_at.asc&limit=60').then(function(rows){
+    if(!rows) return;
+    if(rows.length === shots.length && shots.length) return;
+    shots = rows; paintGrid();
+  }).catch(function(){});
+}
+function paintGrid(){
+  var g = $('#grid');
+  if(!shots.length){ g.innerHTML = '<div class="wait" style="grid-column:1/-1">올라온 사진이 없어요.</div>'; return; }
+  g.innerHTML = '';
+  shots.forEach(function(s){
+    var b = document.createElement('button');
+    b.className = 'shot' + (myVote===s.id ? ' on' : '');
+    b.innerHTML = '<img loading="lazy" src="'+pub(s.path)+'" alt="">'
+      + (s.nick ? '<span class="nm">'+s.nick.replace(/[<>&]/g,'')+'</span>' : '');
+    b.onclick = function(){ vote(s.id); };
+    g.appendChild(b);
+  });
+}
+function vote(id){
+  if(busy) return;
+  busy = true;
+  myVote = id; paintGrid();
+  api('shot_votes', {
+    method:'POST',
+    headers:{'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'},
+    body: JSON.stringify({ voter:VOTER, shot_id:id })
+  }).then(function(){
+    $('#mVote').textContent = '투표했습니다. 바꾸려면 다른 사진을 누르세요.';
+  }).catch(function(){
+    $('#mVote').textContent = '투표가 안 됐어요. 다시 눌러 주세요.';
+  }).then(function(){ busy = false; });
+}
+})();
+</script>
+</body>
+</html>
