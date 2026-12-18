@@ -172,6 +172,8 @@ if(!VOTER){
 }
 
 var mode = '', endsAt = 0, myShot = null, myVote = null, shots = [], busy = false;
+var SLOTS = ['a','b','c'], myVotes = [];   /* 한 사람 세 표: 칸마다 투표자 id 끝에 a/b/c 를 붙인다 */
+try{ myVotes = JSON.parse(localStorage.getItem('bs_votes3')||'[]') || []; }catch(e){ myVotes = []; }
 try{ myShot = JSON.parse(localStorage.getItem('bs_myshot')||'null'); }catch(e){}
 
 function pub(path){ return SB+'/storage/v1/object/public/shots/'+path; }
@@ -239,8 +241,8 @@ function onMode(){
     paintMine();
   } else if(mode==='vote'){
     show('vVote');
-    $('#ttl').innerHTML='제일 <span class="r">마음에 드는</span> 한 분';
-    $('#lede').textContent='어린 시절 사진 중 한 분을 골라 주세요. 한 사람 한 표, 바꾸려면 다시 누르면 돼요. 득표 최다 3분께 와인!';
+    $('#ttl').innerHTML='당신의 <span class="r">최애 아기</span>에게<br>투표하세요';
+    $('#lede').textContent='마음에 드는 아기를 3명까지 골라 주세요. 한 사람 세 표예요. 3표를 다 쓴 뒤에는 새로 누르면 가장 먼저 고른 표가 바뀌어요. 득표 최다 3분께 와인!';
     loadShots();
   } else if(mode==='result'){
     show('vEnd');
@@ -330,6 +332,7 @@ function loadShots(){
     if(!rows) return;
     var best=0; rows.forEach(function(r){ var m=/^cand_(\d+)_/.exec(r.path||''); if(m && +m[1]>best) best=+m[1]; });
     rows = rows.filter(function(r){ var m=/^cand_(\d+)_/.exec(r.path||''); return m && +m[1]===best; });
+    rows.sort(function(a,b){ return String(a.nick||'').localeCompare(String(b.nick||''),'ko'); });   /* 가나다 순 */
     if(rows.length === shots.length && shots.length && rows[0].id===shots[0].id) return;
     shots = rows; paintGrid();
   }).catch(function(){});
@@ -340,7 +343,7 @@ function paintGrid(){
   g.innerHTML = '';
   shots.forEach(function(s){
     var b = document.createElement('button');
-    b.className = 'shot' + (myVote===s.id ? ' on' : '');
+    b.className = 'shot' + (myVotes.some(function(v){ return v.id===s.id; }) ? ' on' : '');
     b.innerHTML = '<img loading="lazy" src="'+pub(s.path)+'" alt="">'
       + (s.nick ? '<span class="nm">'+s.nick.replace(/[<>&]/g,'')+'</span>' : '');
     b.onclick = function(){ vote(s.id); };
@@ -349,14 +352,21 @@ function paintGrid(){
 }
 function vote(id){
   if(busy) return;
+  if(myVotes.some(function(v){ return v.id===id; })){ $('#mVote').textContent = '이미 투표한 사진이에요. 남은 표 '+(3-myVotes.length)+'장'; return; }
+  var slot, replaced = false;
+  if(myVotes.length < 3){ var used = myVotes.map(function(v){ return v.s; }); slot = SLOTS.filter(function(x){ return used.indexOf(x)<0; })[0]; }
+  else { var old = myVotes.shift(); slot = old.s; replaced = true; }   /* 3표를 다 쓴 뒤엔 가장 먼저 고른 표를 바꾼다 */
   busy = true;
-  myVote = id; paintGrid();
+  myVotes.push({ s:slot, id:id });
+  try{ localStorage.setItem('bs_votes3', JSON.stringify(myVotes)); }catch(e){}
+  paintGrid();
   api('shot_votes', {
     method:'POST',
     headers:{'Content-Type':'application/json', Prefer:'resolution=merge-duplicates'},
-    body: JSON.stringify({ voter:VOTER, shot_id:id })
+    body: JSON.stringify({ voter:VOTER+slot, shot_id:id })
   }).then(function(){
-    $('#mVote').textContent = '투표했습니다. 바꾸려면 다른 사진을 누르세요.';
+    var left = 3 - myVotes.length;
+    $('#mVote').textContent = left>0 ? '투표했어요. 남은 표 '+left+'장' : (replaced ? '가장 먼저 고른 표를 바꿨어요. 3표 모두 사용했어요.' : '3표를 모두 사용했어요. 새로 누르면 가장 먼저 고른 표가 바뀌어요.');
   }).catch(function(){
     $('#mVote').textContent = '투표가 안 됐어요. 다시 눌러 주세요.';
   }).then(function(){ busy = false; });
