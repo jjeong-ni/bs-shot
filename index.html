@@ -176,8 +176,8 @@ function onMode(){
     paintMine();
   } else if(mode==='vote'){
     show('vVote');
-    $('#ttl').innerHTML='제일 <span class="r">마음에 드는</span> 한 장';
-    $('#lede').textContent='한 사람 한 표입니다. 바꾸고 싶으면 다시 누르면 돼요.';
+    $('#ttl').innerHTML='제일 <span class="r">마음에 드는</span> 한 분';
+    $('#lede').textContent='어린 시절 사진 중 한 분을 골라 주세요. 한 사람 한 표, 바꾸려면 다시 누르면 돼요. 득표 최다 3분께 와인!';
     loadShots();
   } else if(mode==='result'){
     show('vEnd');
@@ -263,9 +263,11 @@ function paintMine(){
 
 /* ── 투표 ── */
 function loadShots(){
-  api('shots?select=id,path,nick&order=created_at.asc&limit=60').then(function(rows){
+  api('shots?select=id,path,nick&path=like.cand_*&order=created_at.asc&limit=100').then(function(rows){
     if(!rows) return;
-    if(rows.length === shots.length && shots.length) return;
+    var best=0; rows.forEach(function(r){ var m=/^cand_(\d+)_/.exec(r.path||''); if(m && +m[1]>best) best=+m[1]; });
+    rows = rows.filter(function(r){ var m=/^cand_(\d+)_/.exec(r.path||''); return m && +m[1]===best; });
+    if(rows.length === shots.length && shots.length && rows[0].id===shots[0].id) return;
     shots = rows; paintGrid();
   }).catch(function(){});
 }
