@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>브바시 in SIGNIEL — 포토 미션</title>
+<title>브바시 in SIGNIEL — 송년회</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,900&family=Noto+Sans+KR:wght@500;700;900&display=swap">
@@ -74,6 +74,13 @@ input[type=file]{display:none}
   margin-right:7px;animation:p 1.2s infinite}
 @keyframes p{50%{opacity:.25}}
 .foot{color:var(--dim2);font-size:12px;text-align:center;line-height:1.7}
+#bzBtn{height:min(62vw,300px);width:min(62vw,300px);margin:0 auto;border-radius:50%;font-size:36px;line-height:1.15;flex-direction:column;
+  box-shadow:0 0 0 8px rgba(232,196,134,.22),0 18px 50px rgba(0,0,0,.55)}
+#bzBtn span{font-size:64px}
+#bzBtn:disabled{filter:grayscale(.6)}
+.chip{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;color:var(--dim)}
+.chip b{font-family:'Playfair Display',Georgia,serif;font-size:22px;color:var(--gold-hi)}
+.chip a{color:var(--gold);text-decoration:underline;cursor:pointer}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -81,9 +88,28 @@ input[type=file]{display:none}
 <div class="wrap">
   <div>
     <div class="brand">브바시 in SIGNIEL</div>
-    <h1 id="ttl">포토 <span class="r">미션</span></h1>
+    <h1 id="ttl">브바시 <span class="r">송년회</span></h1>
   </div>
   <p class="sub" id="lede">잠시만요 — 화면 안내를 기다려 주세요.</p>
+
+  <!-- 티켓 번호 -->
+  <div id="vTicket" hidden class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div class="big" style="font-size:22px;font-weight:900;color:var(--gold-hi)">티켓 번호를 입력해 주세요</div>
+    <div class="sub">입장할 때 받은 보딩패스의 <b>SEAT 번호</b>예요. 퀴즈에서 손들기를 누르면 이 번호가 앞 화면에 나옵니다.</div>
+    <input class="nick" id="tkIn" inputmode="numeric" maxlength="2" placeholder="예: 23" autocomplete="off" style="font-size:30px;text-align:center">
+    <button class="btn" id="tkGo">확인</button>
+    <div class="msg" id="tkMsg"></div>
+  </div>
+
+  <!-- 손들기 -->
+  <div id="vBuzz" hidden>
+    <div class="ok"><div class="big" id="bzTitle">정답을 아시면!</div><div class="sub" id="bzSub" style="color:var(--dim)">가장 빨리 누른 분의 번호가 앞 화면에 나옵니다.</div></div>
+    <div style="height:18px"></div>
+    <button class="btn" id="bzBtn"><span>✋</span>손들기</button>
+    <div class="msg" id="bzMsg" style="margin-top:12px"></div>
+  </div>
+
+  <div class="chip" id="tkChip" hidden>내 번호 <b id="tkNo"></b> <a id="tkChg">변경</a></div>
 
   <!-- 대기 -->
   <div id="vIdle" class="wait"><span class="dot"></span>아직 시작 전입니다.<br>진행자가 시작하면 이 화면이 바뀝니다.</div>
@@ -150,9 +176,46 @@ try{ myShot = JSON.parse(localStorage.getItem('bs_myshot')||'null'); }catch(e){}
 
 function pub(path){ return SB+'/storage/v1/object/public/shots/'+path; }
 
-function show(id){
-  ['vIdle','vUp','vVote','vEnd'].forEach(function(v){ $('#'+v).hidden = (v!==id); });
+var TK = localStorage.getItem('bs_ticket') || '', bzOpen = false, bzRid = '', bzPressed = localStorage.getItem('bs_bzp') || '', curView = 'vIdle';
+function rawShow(id){
+  ['vIdle','vUp','vVote','vEnd','vTicket','vBuzz'].forEach(function(v){ $('#'+v).hidden = (v!==id); });
+  $('#tkChip').hidden = !TK || id==='vTicket';
+  if(TK) $('#tkNo').textContent = TK;
 }
+function show(id){
+  curView = id;
+  if(!TK){ rawShow('vTicket'); return; }
+  if(bzOpen && (id==='vIdle' || id==='vEnd')){ rawShow('vBuzz'); paintBuzz(); return; }
+  rawShow(id);
+}
+function paintBuzz(){
+  var done = (bzPressed===bzRid);
+  $('#bzBtn').disabled = done;
+  $('#bzMsg').textContent = done ? '눌렀어요! 앞 화면을 봐 주세요 👀' : '';
+  $('#bzTitle').textContent = done ? '손들기 완료!' : '정답을 아시면!';
+}
+$('#tkGo').onclick = function(){
+  var v = parseInt($('#tkIn').value, 10);
+  if(!(v>=1 && v<=99)){ $('#tkMsg').textContent = '1~99 사이 숫자를 입력해 주세요'; return; }
+  TK = String(v); localStorage.setItem('bs_ticket', TK); $('#tkMsg').textContent = ''; show(curView);
+};
+$('#tkIn').addEventListener('keydown', function(e){ if(e.key==='Enter') $('#tkGo').click(); });
+$('#tkChg').onclick = function(){ localStorage.removeItem('bs_ticket'); TK = ''; $('#tkIn').value = ''; show(curView); };
+$('#bzBtn').onclick = function(){
+  if(!bzOpen || bzPressed===bzRid || !TK) return;
+  var rid = bzRid; bzPressed = rid; localStorage.setItem('bs_bzp', rid); paintBuzz();
+  api('shots', { method:'POST', headers:{'Content-Type':'application/json', Prefer:'return=minimal'},
+    body: JSON.stringify({ path:'bzh_'+rid+'_'+TK+'_'+VOTER.slice(-5), nick:TK }) })
+    .catch(function(){ bzPressed=''; localStorage.removeItem('bs_bzp'); $('#bzMsg').textContent='전송이 안 됐어요. 다시 눌러 주세요.'; $('#bzBtn').disabled=false; });
+};
+function pollBuzz(){
+  api('shots?select=path&path=like.bzc_*&order=created_at.desc&limit=1').then(function(r){
+    var p = r && r[0] && r[0].path || '', m = /^bzc_(open|close)_(\d+)$/.exec(p);
+    var o = !!(m && m[1]==='open'), id = m ? m[2] : '';
+    if(o!==bzOpen || id!==bzRid){ bzOpen = o; bzRid = id; show(curView); }
+  }).catch(function(){});
+}
+setInterval(pollBuzz, 1000); pollBuzz(); show('vIdle');
 function fmt(ms){
   if(ms<0) ms=0;
   var s=Math.ceil(ms/1000);
@@ -171,7 +234,7 @@ function poll(){
 function onMode(){
   if(mode==='upload'){
     show('vUp');
-    $('#ttl').innerHTML='포토 <span class="r">미션</span>';
+    $('#ttl').innerHTML='브바시 <span class="r">송년회</span>';
     $('#lede').textContent='지금 이 순간을 한 장! 3분 안에 올려 주세요.';
     paintMine();
   } else if(mode==='vote'){
@@ -185,8 +248,8 @@ function onMode(){
     $('#lede').textContent='';
   } else {
     show('vIdle');
-    $('#ttl').innerHTML='포토 <span class="r">미션</span>';
-    $('#lede').textContent='잠시만요 — 화면 안내를 기다려 주세요.';
+    $('#ttl').innerHTML='브바시 <span class="r">송년회</span>';
+    $('#lede').textContent='진행자 안내를 기다려 주세요. 퀴즈가 시작되면 ✋ 손들기 버튼이 나타나요.';
   }
 }
 setInterval(poll, 2000); poll();
