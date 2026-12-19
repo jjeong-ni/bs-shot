@@ -328,7 +328,7 @@ function paintMine(){
 
 /* ── 투표 ── */
 function loadShots(){
-  api('shots?select=id,path,nick&path=like.cand_*&order=created_at.asc&limit=100').then(function(rows){
+  api('shots?select=id,path,nick&path=like.cand_*&order=created_at.desc&limit=300').then(function(rows){
     if(!rows) return;
     var best=0; rows.forEach(function(r){ var m=/^cand_(\d+)_/.exec(r.path||''); if(m && +m[1]>best) best=+m[1]; });
     rows = rows.filter(function(r){ var m=/^cand_(\d+)_/.exec(r.path||''); return m && +m[1]===best; });
